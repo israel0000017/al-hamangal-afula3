@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>על המנגל עפולה - תפריט והזמנות</title>
+    <style>
+        :root {
+            --primary: #e53935;
+            --primary-dark: #b71c1c;
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --text: #ffffff;
+            --text-muted: #b0b0b0;
+            --border: #333333;
+            --success: #2e7d32;
+            --waze: #33ccff;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+        header {
+            background: linear-gradient(135deg, #000000, #2b0808);
+            color: white;
+            text-align: center;
+            padding: 24px 16px;
+            border-bottom: 4px solid var(--primary);
+        }
+        header h1 { margin: 0 0 8px; font-size: 1.8rem; color: #ff5252; }
+        header p { margin: 4px 0; font-size: 0.95rem; color: #e0e0e0; }
+        .status-badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .status-open {
+            background: #1b3b22;
+            color: #81c784;
+            border: 1px solid #4caf50;
+        }
+        .status-closed {
+            background: #3d1414;
+            color: #ff8a80;
+            border: 1px solid #e53935;
+        }
+        .closed-top-banner {
+            display: none;
+            background: #3d1414;
+            border-bottom: 2px solid #e53935;
+            color: #ffcdd2;
+            text-align: center;
+            padding: 12px 16px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+        .container { max-width: 800px; margin: 0 auto; padding: 16px; }
+        .section-title {
+            font-size: 1.3rem;
+            border-right: 4px solid var(--primary);
+            padding-right: 10px;
+            margin: 24px 0 12px;
+            color: #ffffff;
+        }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+        }
+        .card.featured-mix {
+            border: 1px solid #6d1b1b;
+            background: linear-gradient(145deg, #1e1e1e, #291313);
+        }
+        .card h3 { margin: 0 0 6px; font-size: 1.1rem; color: #ffffff; }
+        .card p { margin: 0 0 12px; font-size: 0.88rem; color: var(--text-muted); }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .price-tag { font-weight: bold; color: #ff5252; font-size: 0.95rem; }
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary {
+            background: #333333;
+            color: #ffffff;
+            border: 1px solid #555;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 12px;
+            font-size: 0.95rem;
+        }
+        .cart-box, .location-box {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 28px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+        .map-wrapper {
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #444;
+            margin: 12px 0 14px;
+        }
+        .map-wrapper iframe {
+            width: 100%;
+            height: 260px;
+            border: 0;
+            display: block;
+        }
+        .nav-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 480px) {
+            .nav-buttons { grid-template-columns: 1fr; }
+        }
+        .btn-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.98rem;
+            text-decoration: none;
+            text-align: center;
+            transition: opacity 0.15s ease;
+        }
+        .btn-nav:hover { opacity: 0.9; }
+        .btn-waze {
+            background: var(--waze);
+            color: #0b192c;
+        }
+        .btn-gmaps {
+            background: #2c2c2c;
+            color: #ffffff;
+            border: 1px solid #555;
+        }
+        .btn-call {
+            background: #1b3b22;
+            color: #a5d6a7;
+            border: 1px solid #4caf50;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .cart-item {
+            border-bottom: 1px solid var(--border);
+            padding: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .cart-item-details { flex: 1; }
+        .cart-item-title { font-weight: bold; font-size: 1rem; color: #ffffff; }
+        .cart-item-sub { font-size: 0.85rem; color: var(--text-muted); margin-top: 3px; }
+        .qty-controls { display: flex; align-items: center; gap: 8px; }
+        .qty-btn {
+            width: 28px; height: 28px; border-radius: 50%; border: 1px solid #555;
+            background: #2c2c2c; color: white; cursor: pointer; font-weight: bold;
+        }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 0.95rem; color: #e0e0e0; }
+        .form-control {
+            width: 100%; padding: 10px; border: 1px solid #444; border-radius: 6px;
+            font-size: 1rem; background: #2a2a2a; color: #ffffff;
+        }
+        .summary-row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 1rem; }
+        .summary-total { font-size: 1.25rem; font-weight: bold; border-top: 2px solid var(--border); padding-top: 10px; margin-top: 10px; color: #ff5252; }
+        .warning-box {
+            display: none;
+            background: #2b1d0e;
+            border: 1px solid #ffb300;
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+            font-weight: bold;
+            color: #ffd54f;
+            font-size: 0.92rem;
+        }
+        .closed-order-box {
+            display: none;
+            background: #3d1414;
+            border: 1px solid #e53935;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-weight: bold;
+            color: #ffcdd2;
+            text-align: center;
+        }
+        .payment-note {
+            display: none;
+            background: #2b1d0e; border: 1px solid #ffb300; padding: 10px 12px;
+            border-radius: 6px; margin-top: 8px; font-weight: bold; color: #ffd54f;
+        }
+        .payment-note a {
+            color: #ffffff;
+            text-decoration: underline;
+            direction: ltr;
+            display: inline-block;
+        }
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            z-index: 1000; align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal {
+            background: #1e1e1e; color: white; border: 1px solid #444;
+            width: 100%; max-width: 480px; border-radius: 12px;
+            padding: 20px; max-height: 90vh; overflow-y: auto;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 14px; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #ffffff; }
+        .serving-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+        .serving-options.three-cols { grid-template-columns: 1fr 1fr 1fr; }
+        .serving-option {
+            border: 1px solid #444; background: #2a2a2a; border-radius: 8px; padding: 10px; cursor: pointer; text-align: center;
+            transition: all 0.15s ease; user-select: none;
+        }
+        .serving-option.active { border-color: var(--primary); background: #3d1414; font-weight: bold; }
+        .mix-hint { font-size: 0.85rem; color: #ffb74d; margin-bottom: 8px; }
+        .salads-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .select-all-btn {
+            background: #333; color: #fff; border: 1px solid #555;
+            padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; cursor: pointer;
+        }
+        .salads-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; }
+        .salad-label { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; }
+        .success-banner {
+            display: none; background: #1b3b22; border: 1px solid #4caf50;
+            color: #a5d6a7; padding: 18px; border-radius: 10px; margin-top: 20px; text-align: center;
+        }
+        .success-banner a.phone-link {
+            color: #ffffff;
+            font-weight: bold;
+            text-decoration: underline;
+            direction: ltr;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="closed-top-banner" id="closed-top-banner">
+    🕒 המסעדה סגורה כרגע להזמנות אונליין • שעות פעילות: ימים א׳–ה׳ בין 11:00 ל-21:00
+</div>
+
+<header>
+    <h1>🔥 על המנגל עפולה 🔥</h1>
+    <p>כשר למהדרין • הרב מחפוד</p>
+    <p>📍 הנשיא ויצמן 17, עפולה | 🕒 א׳–ה׳: 11:00 – 21:00</p>
+    <div id="store-status-badge" class="status-badge">בודק שעות פעילות...</div>
+</header>
+
+<div class="container">
+    <div id="menu-container"></div>
+
+    <div class="cart-box" id="cart-section">
+        <h2 style="margin-top:0;">🛒 סיכום הזמנה ופרטי משלוח</h2>
+        <div id="cart-items">
+            <p style="color:#b0b0b0;">עדיין לא נבחרו מנות...</p>
+        </div>
+
+        <div id="totals-box" style="display:none; margin-top: 16px;">
+            <div class="summary-row">
+                <span>סכום ביניים:</span>
+                <span id="subtotal-price">0 ₪</span>
+            </div>
+            <div class="summary-row" id="delivery-fee-row" style="display:none;">
+                <span>דמי משלוח:</span>
+                <span id="delivery-fee-display">20 ₪</span>
+            </div>
+            <div class="summary-row summary-total">
+                <span>סה״כ לתשלום:</span>
+                <span id="total-price">0 ₪</span>
+            </div>
+            <div class="warning-box" id="min-delivery-warning"></div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #333; margin:20px 0;">
+
+        <form id="order-form">
+            <div class="closed-order-box" id="closed-order-box">
+                ⛔ לא ניתן לשלוח הזמנות כרגע — האתר מקבל הזמנות בימים ראשון עד חמישי בין השעות 11:00 ל-21:00.
+            </div>
+
+            <div class="form-group">
+                <label>איך תרצה לקבל את ההזמנה? *</label>
+                <select id="delivery-type" class="form-control" required>
+                    <option value="">-- בחר אפשרות (איסוף עצמי / משלוח) --</option>
+                    <option value="pickup">איסוף עצמי מהמסעדה (חינם, ללא מינימום)</option>
+                    <option value="delivery">משלוח עד הבית (+20 ₪ | מינימום הזמנה 50 ₪)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="address-group" style="display:none;">
+                <label>כתובת מלאה למשלוח (רחוב, מספר בית, דירה/קומה): *</label>
+                <input type="text" id="customer-address" class="form-control" placeholder="לדוגמה: הנשיא ויצמן 17, דירה 4">
+            </div>
+
+            <div class="form-group">
+                <label>שם מלא: *</label>
+                <input type="text" id="customer-name" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label>טלפון נייד (10 ספרות): *</label>
+                <input type="tel" id="customer-phone" class="form-control" pattern="[0-9\-]{9,12}" placeholder="050-0000000" required>
+            </div>
+
+            <div class="form-group">
+                <label>אמצעי תשלום: *</label>
+                <select id="payment-method" class="form-control" required>
+                    <option value="מזומן">מזומן</option>
+                    <option value="אשראי">אשראי (בטלפון מול המסעדה)</option>
+                </select>
+                <div class="payment-note" id="credit-note">
+                    💳 לתשלום באשראי: נא להתקשר למסעדה להסדרת התשלום בטלפון <a href="tel:046060442">04-6060442</a>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>הערות כלליות להזמנה:</label>
+                <textarea id="order-notes" class="form-control" rows="2" placeholder="הערות לשליח או למטבח..."></textarea>
+            </div>
+
+            <button type="submit" class="btn" id="submit-btn" style="width:100%; padding:14px; font-size:1.1rem;">
+                ✅ שלח הזמנה למסעדה
+            </button>
+        </form>
+
+        <div class="success-banner" id="success-banner">
+            <h3>✅ ההזמנה התקבלה ונשלחה למסעדה!</h3>
+            <p id="order-id-display" style="font-weight:bold; color:#ffffff; margin:6px 0;"></p>
+            <p>צוות המסעדה קיבל התראה מיידית ומתחיל להכין את ההזמנה.</p>
+            <p style="margin-top:10px; font-size:0.95rem;">אם בחרתם בתשלום באשראי, נא להתקשר להשלמת התשלום בטלפון <a href="tel:046060442" class="phone-link">04-6060442</a></p>
+            <button type="button" id="new-order-btn" class="btn-secondary">+ בצע הזמנה חדשה</button>
+        </div>
+    </div>
+
+    <!-- אזור מפת הגעה וניווט -->
+    <div class="location-box" id="location-section">
+        <h2 style="margin-top:0;">📍 איך מגיעים אלינו?</h2>
+        <p style="color:#e0e0e0; margin:4px 0;"><strong>כתובת:</strong> הנשיא ויצמן 17, עפולה</p>
+        <p style="color:#b0b0b0; margin:4px 0; font-size:0.92rem;">🕒 ימים ראשון עד חמישי: 11:00 – 21:00 | כשר למהדרין הרב מחפוד</p>
+
+        <div class="map-wrapper">
+            <iframe
+                title="מפת הגעה - על המנגל עפולה, הנשיא ויצמן 17"
+                src="https://maps.google.com/maps?q=%D7%94%D7%A0%D7%A9%D7%99%D7%90%20%D7%95%D7%99%D7%A6%D7%9E%D7%9F%2017%2C%20%D7%A2%D7%A4%D7%95%D7%9C%D7%94&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+        </div>
+
+        <div class="nav-buttons">
+            <a class="btn-nav btn-waze" href="https://waze.com/ul?q=%D7%94%D7%A0%D7%A9%D7%99%D7%90%20%D7%95%D7%99%D7%A6%D7%9E%D7%9F%2017%20%D7%A2%D7%A4%D7%95%D7%9C%D7%94&navigate=yes" target="_blank" rel="noopener">
+                🚗 נווט עם Waze
+            </a>
+            <a class="btn-nav btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=%D7%94%D7%A0%D7%A9%D7%99%D7%90+%D7%95%D7%99%D7%A6%D7%9E%D7%9F+17+%D7%A2%D7%A4%D7%95%D7%9C%D7%94" target="_blank" rel="noopener">
+                🗺️ פתח ב-Google Maps
+            </a>
+        </div>
+
+        <a class="btn-nav btn-call" href="tel:046060442">
+            📞 התקשר למסעדה: <span dir="ltr">04-6060442</span>
+        </a>
+    </div>
+</div>
+
+<!-- חלונית בחירת תוספות למנה / חמגשית / שתייה -->
+<div class="modal-backdrop" id="item-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modal-title" style="margin:0;">התאמת מנה</h3>
+            <button type="button" class="close-btn" id="close-modal-btn">&times;</button>
+        </div>
+
+        <div id="mix-section" style="display:none; margin-bottom: 14px;">
+            <label style="font-weight:bold; display:block; margin-bottom:4px;">בחר 2 סוגי שיפודים לשילוב:</label>
+            <div class="mix-hint" id="mix-status-text">נבחרו 0 מתוך 2 סוגים</div>
+            <div class="serving-options" id="mix-options-container"></div>
+        </div>
+
+        <div id="tray-meat-section" style="display:none; margin-bottom: 14px;">
+            <label style="font-weight:bold; display:block; margin-bottom:8px;">בחר בשר למנה:</label>
+            <div class="serving-options" id="tray-meat-options-container"></div>
+        </div>
+
+        <div id="tray-side-section" style="display:none; margin-bottom: 14px;">
+            <label style="font-weight:bold; display:block; margin-bottom:8px;">בחר תוספת חמה בצד:</label>
+            <div class="serving-options" id="tray-side-options-container"></div>
+        </div>
+        
+        <div id="serving-section">
+            <label style="font-weight:bold; display:block; margin-bottom:8px;">בחר סוג הגשה:</label>
+            <div class="serving-options three-cols" id="serving-options-container"></div>
+        </div>
+
+        <div id="drink-section" style="display:none; margin-bottom: 14px;">
+            <label style="font-weight:bold; display:block; margin-bottom:8px;">בחר משקה:</label>
+            <div class="serving-options" id="drink-options-container"></div>
+        </div>
+
+        <div id="salads-section">
+            <div class="salads-header">
+                <label style="font-weight:bold; margin:0;">סלטים ורטבים במנה:</label>
+                <button type="button" class="select-all-btn" id="toggle-all-salads">סמן הכל</button>
+            </div>
+            <div class="salads-grid" id="salads-container"></div>
+        </div>
+
+        <div class="form-group" id="owner-section">
+            <label>למי המנה? (שם הסועד לכתיבה על האריזה):</label>
+            <input type="text" id="dish-owner" class="form-control" placeholder="לדוגמה: דני / יוסי (אופציונלי)">
+        </div>
+
+        <button type="button" class="btn" id="confirm-add-btn" style="width:100%; padding:12px; font-size:1rem;">
+            + הוסף לעגלה (<span id="modal-item-price">0</span> ₪)
+        </button>
+    </div>
+</div>
+
+<script>
+// ============================================================================
+// ⚙️ אזור הגדרות, שעות פעילות והתראות
+// ============================================================================
+const CONFIG = {
+    ntfyTopic: "al-hamangal-afula-orders-8310",
+    googleSheetsWebhookUrl: "",
+    targetEmail: "benmooshe34@gmail.com",
+    restaurantPhone: "04-6060442",
+
+    deliveryFee: 20,
+    minDeliveryOrder: 50,
+
+    activeDays: [0, 1, 2, 3, 4],
+    openHour: 11,
+    openMinute: 0,
+    closeHour: 21,
+    closeMinute: 0,
+
+    specialKeywords: ["המבורגר", "אנטריקוט", "מעורב"],
+
+    regularServingPrices: {
+        pita: { label: "פיתה", price: 57 },
+        baguette: { label: "בגט", price: 60 },
+        laffa: { label: "לאפה", price: 62 }
+    },
+
+    mixAllowedMeats: [
+        "פרגיות",
+        "קבב הבית",
+        "נקניקיות מרגז",
+        "כבד עוף",
+        "לבבות עוף"
+    ],
+
+    traySideOptions: [
+        "אורז",
+        "במיה",
+        "שעועית",
+        "צ׳יפס",
+        "אורז/במיה",
+        "אורז/שעועית",
+        "אורז/צ׳יפס"
+    ],
+
+    salads: [
+        "חומוס", "טחינה", "עמבה", "חריף", "סלט ירקות",
+        "כרוב לבן", "כרוב אדום", "בצל בסומק", "חמוצים", "צ׳יפס בפנים"
+    ],
+
+    categories: [
+        {
+            title: "🥩 מנות בודדות על האש",
+            type: "meat",
+            items: [
+                { name: "פרגיות", desc: "נתחי פרגית עסיסיים במרינדת הבית" },
+                { name: "קבב הבית", desc: "קבב מתובל טרי על הגריל" },
+                { name: "נקניקיות מרגז", desc: "מרגז פיקנטי על האש" },
+                { name: "כבד עוף", desc: "צלוי טרי על הפלנצ׳ה / גריל" },
+                { name: "לבבות עוף", desc: "לבבות מתובלים על האש" }
+            ]
+        },
+        {
+            title: "🍱 חמגשיות",
+            type: "tray-category",
+            items: [
+                {
+                    name: "חמגשית חמוצים",
+                    desc: "בחירת בשר + תוספת חמה בצד + חמוצים",
+                    price: 80,
+                    withSalads: false
+                },
+                {
+                    name: "חמגשית עסקית (סלטים כמו בעסקית)",
+                    desc: "בחירת בשר + תוספת חמה בצד + מבחר סלטים של עסקית",
+                    price: 80,
+                    withSalads: true
+                }
+            ]
+        },
+        {
+            title: "⭐ שילובים מומלצים",
+            type: "mix",
+            items: [
+                {
+                    name: "שילוב שיפודים לבחירה (עד 2 סוגים)",
+                    desc: "בחרו כל שילוב של 2 סוגים (פרגיות, קבב, מרגז, כבד או לבבות) בפיתה, בגט או לאפה",
+                    featured: true
+                }
+            ]
+        },
+        {
+            title: "🔥 מיוחדים (המבורגר / אנטריקוט / מעורב)",
+            type: "meat",
+            items: [
+                {
+                    name: "המבורגר 220 גרם",
+                    desc: "המבורגר 220 גרם עסיסי בלחמניית המבורגר",
+                    price: 65,
+                    noServingOptions: true
+                },
+                {
+                    name: "אנטריקוט",
+                    desc: "נתחי אנטריקוט מובחרים על הגריל",
+                    customPrices: { pita: 82, baguette: 82, laffa: 82 }
+                },
+                {
+                    name: "מעורב",
+                    desc: "תערובת בשרים מתובלת על הפלנצ׳ה",
+                    customPrices: { pita: 60, baguette: 67, laffa: 67 }
+                }
+            ]
+        },
+        {
+            title: "🍟 תוספות בצד",
+            type: "extra",
+            items: [
+                { name: "צ׳יפס", desc: "צ׳יפס פריך וחם", price: 20 },
+                { name: "טבעות בצל", desc: "טבעות בצל פריכות", price: 22 },
+                { name: "חומוס גרגירים", desc: "מנת חומוס עם גרגירים וטחינה", price: 25 }
+            ]
+        },
+        {
+            title: "🥤 שתייה קלה",
+            type: "drink-group",
+            items: [
+                {
+                    name: "פחית שתייה",
+                    prefix: "פחית",
+                    desc: "קולה רגיל, קולה זירו, ספרייט רגיל, ספרייט זירו, בלו",
+                    price: 10,
+                    options: ["קולה רגיל", "קולה זירו", "ספרייט רגיל", "ספרייט זירו", "בלו"]
+                },
+                {
+                    name: "בקבוק שתייה",
+                    prefix: "בקבוק",
+                    desc: "קולה רגיל, בירה שחורה, מים רגיל, מים בטעמים, נסטי, שוופס, אשכוליות, תפוזים, תות בננה, פנטה",
+                    price: 14,
+                    options: ["קולה רגיל", "בירה שחורה", "מים רגיל", "מים בטעמים", "נסטי", "שוופס", "אשכוליות", "תפוזים", "תות בננה", "פנטה"]
+                }
+            ]
+        }
+    ]
+};
+
+// ============================================================================
+// בדיקת שעות פעילות (לפי שעון ישראל)
+// ============================================================================
+function getIsraelNow() {
+    const now = new Date();
+    const israelString = now.toLocaleString("en-US", { timeZone: "Asia/Jerusalem" });
+    return new Date(israelString);
+}
+
+function isStoreOpen() {
+    const ilNow = getIsraelNow();
+    const day = ilNow.getDay();
+    if (CONFIG.activeDays.indexOf(day) === -1) {
+        return false;
+    }
+    const currentMinutes = ilNow.getHours() * 60 + ilNow.getMinutes();
+    const openMinutes = CONFIG.openHour * 60 + CONFIG.openMinute;
+    const closeMinutes = CONFIG.closeHour * 60 + CONFIG.closeMinute;
+    return currentMinutes >= openMinutes && currentMinutes < closeMinutes;
+}
+
+function updateStoreStatusUI() {
+    const open = isStoreOpen();
+    const badge = document.getElementById("store-status-badge");
+    const topBanner = document.getElementById("closed-top-banner");
+    const closedOrderBox = document.getElementById("closed-order-box");
+
+    if (open) {
+        badge.textContent = "🟢 פתוח כעת להזמנות ומשלוחים";
+        badge.className = "status-badge status-open";
+        topBanner.style.display = "none";
+        closedOrderBox.style.display = "none";
+    } else {
+        badge.textContent = "🔴 סגור כעת (פעיל א׳–ה׳ 11:00–21:00)";
+        badge.className = "status-badge status-closed";
+        topBanner.style.display = "block";
+        closedOrderBox.style.display = "block";
+    }
+    validateOrderState();
+}
+
+// ============================================================================
+// לוגיקת המערכת והעגלה
+// ============================================================================
+let cart = [];
+let currentItem = null;
+let currentCategoryType = "meat";
+let selectedServingKey = "pita";
+let selectedMixMeats = [];
+let selectedDrinkOption = "";
+let selectedTrayMeat = "";
+let selectedTraySide = "";
+
+function getCartSubtotal() {
+    return cart.reduce(function(sum, item) {
+        return sum + (item.unitPrice * item.qty);
+    }, 0);
+}
+
+function validateOrderState() {
+    const open = isStoreOpen();
+    const deliveryType = document.getElementById("delivery-type").value;
+    const subtotal = getCartSubtotal();
+    const minWarning = document.getElementById("min-delivery-warning");
+    const submitBtn = document.getElementById("submit-btn");
+
+    let belowMinDelivery = false;
+    if (deliveryType === "delivery" && cart.length > 0 && subtotal < CONFIG.minDeliveryOrder) {
+        belowMinDelivery = true;
+        const missing = CONFIG.minDeliveryOrder - subtotal;
+        minWarning.textContent = "⚠️ מינימום הזמנה למשלוח הוא " + CONFIG.minDeliveryOrder + " ₪ (חסרים עוד " + missing + " ₪ להשלמת המינימום).";
+        minWarning.style.display = "block";
+    } else {
+        minWarning.style.display = "none";
+    }
+
+    if (!open) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "🕒 המסעדה סגורה כרגע (א׳–ה׳ 11:00–21:00)";
+    } else if (belowMinDelivery) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "⚠️ מינימום הזמנה למשלוח: " + CONFIG.minDeliveryOrder + " ₪";
+    } else {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "✅ שלח הזמנה למסעדה";
+    }
+}
+
+function isSpecialItem(name) {
+    return CONFIG.specialKeywords.some(function(kw) {
+        return name.indexOf(kw) !== -1;
+    });
+}
+
+function getItemServingPrice(item, servingKey) {
+    if (item.noServingOptions) {
+        return item.price || 0;
+    }
+    if (item.customPrices && item.customPrices[servingKey] !== undefined) {
+        return item.customPrices[servingKey];
+    }
+    if (isSpecialItem(item.name)) {
+        return null;
+    }
+    return CONFIG.regularServingPrices[servingKey].price;
+}
+
+function renderMenu() {
+    const container = document.getElementById("menu-container");
+    container.innerHTML = "";
+
+    CONFIG.categories.forEach(function(cat, catIdx) {
+        const secTitle = document.createElement("h2");
+        secTitle.className = "section-title";
+        secTitle.textContent = cat.title;
+        container.appendChild(secTitle);
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+
+        cat.items.forEach(function(item, itemIdx) {
+            const card = document.createElement("div");
+            card.className = "card" + (item.featured ? " featured-mix" : "");
+
+            const topDiv = document.createElement("div");
+            const h3 = document.createElement("h3");
+            h3.textContent = item.name;
+            topDiv.appendChild(h3);
+
+            if (item.desc) {
+                const p = document.createElement("p");
+                p.textContent = item.desc;
+                topDiv.appendChild(p);
+            }
+
+            const footer = document.createElement("div");
+            footer.className = "card-footer";
+
+            const priceSpan = document.createElement("span");
+            priceSpan.className = "price-tag";
+
+            if (item.noServingOptions) {
+                priceSpan.textContent = item.price + " ₪";
+            } else if (cat.type === "meat" || cat.type === "mix") {
+                if (!isSpecialItem(item.name)) {
+                    priceSpan.textContent = "החל מ-" + CONFIG.regularServingPrices.pita.price + " ₪";
+                } else {
+                    const validPrices = [];
+                    if (item.customPrices) {
+                        Object.keys(item.customPrices).forEach(function(k) {
+                            if (item.customPrices[k] !== null) validPrices.push(item.customPrices[k]);
+                        });
+                    }
+                    if (validPrices.length) {
+                        const minP = Math.min.apply(null, validPrices);
+                        const maxP = Math.max.apply(null, validPrices);
+                        priceSpan.textContent = (minP === maxP) ? (minP + " ₪") : ("החל מ-" + minP + " ₪");
+                    } else {
+                        priceSpan.textContent = "בחרו הגשה";
+                    }
+                }
+            } else {
+                priceSpan.textContent = item.price + " ₪";
+            }
+
+            const addBtn = document.createElement("button");
+            addBtn.type = "button";
+            addBtn.className = "btn";
+            if (cat.type === "mix") {
+                addBtn.textContent = "בחר שילוב +";
+            } else if (cat.type === "drink-group") {
+                addBtn.textContent = "בחר טעם +";
+            } else if (cat.type === "tray-category") {
+                addBtn.textContent = "הרכב חמגשית +";
+            } else {
+                addBtn.textContent = "+ הוסף להזמנה";
+            }
+            addBtn.onclick = function() {
+                handleSelectItem(catIdx, itemIdx);
+            };
+
+            footer.appendChild(priceSpan);
+            footer.appendChild(addBtn);
+
+            card.appendChild(topDiv);
+            card.appendChild(footer);
+            grid.appendChild(card);
+        });
+
+        container.appendChild(grid);
+    });
+}
+
+function handleSelectItem(catIdx, itemIdx) {
+    const category = CONFIG.categories[catIdx];
+    const item = category.items[itemIdx];
+
+    if (category.type === "extra") {
+        addToCart({
+            name: item.name,
+            categoryType: category.type,
+            servingLabel: "",
+            salads: [],
+            owner: "",
+            unitPrice: item.price || 0,
+            qty: 1
+        });
+        return;
+    }
+
+    currentItem = item;
+    currentCategoryType = category.type;
+    selectedServingKey = "pita";
+    selectedMixMeats = [];
+    selectedDrinkOption = (category.type === "drink-group" && item.options && item.options.length) ? item.options[0] : "";
+    selectedTrayMeat = CONFIG.mixAllowedMeats[0];
+    selectedTraySide = CONFIG.traySideOptions[0];
+
+    document.getElementById("modal-title").textContent = item.name;
+    document.getElementById("dish-owner").value = "";
+    document.getElementById("toggle-all-salads").textContent = "סמן הכל";
+
+    const mixSection = document.getElementById("mix-section");
+    const trayMeatSection = document.getElementById("tray-meat-section");
+    const traySideSection = document.getElementById("tray-side-section");
+    const servingSection = document.getElementById("serving-section");
+    const drinkSection = document.getElementById("drink-section");
+    const saladsSection = document.getElementById("salads-section");
+    const ownerSection = document.getElementById("owner-section");
+
+    mixSection.style.display = "none";
+    trayMeatSection.style.display = "none";
+    traySideSection.style.display = "none";
+    servingSection.style.display = "none";
+    drinkSection.style.display = "none";
+    saladsSection.style.display = "none";
+    ownerSection.style.display = "none";
+
+    if (category.type === "drink-group") {
+        drinkSection.style.display = "block";
+        renderDrinkOptions();
+    } else if (category.type === "tray-category") {
+        trayMeatSection.style.display = "block";
+        traySideSection.style.display = "block";
+        ownerSection.style.display = "block";
+        renderTrayMeatOptions();
+        renderTraySideOptions();
+        if (item.withSalads) {
+            saladsSection.style.display = "block";
+            renderSaladsOptions();
+        }
+    } else if (item.noServingOptions) {
+        saladsSection.style.display = "block";
+        ownerSection.style.display = "block";
+        renderSaladsOptions();
+    } else {
+        servingSection.style.display = "block";
+        saladsSection.style.display = "block";
+        ownerSection.style.display = "block";
+
+        if (category.type === "mix") {
+            mixSection.style.display = "block";
+            renderMixOptions();
+        }
+        renderServingOptions();
+        renderSaladsOptions();
+    }
+
+    updateModalPrice();
+    document.getElementById("item-modal").style.display = "flex";
+}
+
+function renderTrayMeatOptions() {
+    const container = document.getElementById("tray-meat-options-container");
+    container.innerHTML = "";
+
+    CONFIG.mixAllowedMeats.forEach(function(meat) {
+        const isSelected = selectedTrayMeat === meat;
+        const div = document.createElement("div");
+        div.className = "serving-option" + (isSelected ? " active" : "");
+        div.textContent = meat;
+
+        div.onclick = function() {
+            selectedTrayMeat = meat;
+            renderTrayMeatOptions();
+        };
+        container.appendChild(div);
+    });
+}
+
+function renderTraySideOptions() {
+    const container = document.getElementById("tray-side-options-container");
+    container.innerHTML = "";
+
+    CONFIG.traySideOptions.forEach(function(side) {
+        const isSelected = selectedTraySide === side;
+        const div = document.createElement("div");
+        div.className = "serving-option" + (isSelected ? " active" : "");
+        div.textContent = side;
+
+        div.onclick = function() {
+            selectedTraySide = side;
+            renderTraySideOptions();
+        };
+        container.appendChild(div);
+    });
+}
+
+function renderDrinkOptions() {
+    const container = document.getElementById("drink-options-container");
+    container.innerHTML = "";
+
+    currentItem.options.forEach(function(opt) {
+        const isSelected = selectedDrinkOption === opt;
+        const div = document.createElement("div");
+        div.className = "serving-option" + (isSelected ? " active" : "");
+        div.textContent = opt;
+
+        div.onclick = function() {
+            selectedDrinkOption = opt;
+            renderDrinkOptions();
+        };
+        container.appendChild(div);
+    });
+}
+
+function renderMixOptions() {
+    const container = document.getElementById("mix-options-container");
+    const statusText = document.getElementById("mix-status-text");
+    container.innerHTML = "";
+
+    statusText.textContent = "נבחרו " + selectedMixMeats.length + " מתוך 2 סוגי שיפודים";
+    statusText.style.color = selectedMixMeats.length === 2 ? "#81c784" : "#ffb74d";
+
+    CONFIG.mixAllowedMeats.forEach(function(meat) {
+        const isSelected = selectedMixMeats.indexOf(meat) !== -1;
+        const div = document.createElement("div");
+        div.className = "serving-option" + (isSelected ? " active" : "");
+        div.textContent = meat;
+
+        div.onclick = function() {
+            const idx = selectedMixMeats.indexOf(meat);
+            if (idx > -1) {
+                selectedMixMeats.splice(idx, 1);
+            } else {
+                if (selectedMixMeats.length >= 2) {
+                    selectedMixMeats.shift();
+                }
+                selectedMixMeats.push(meat);
+            }
+            renderMixOptions();
+        };
+        container.appendChild(div);
+    });
+}
+
+function renderServingOptions() {
+    const container = document.getElementById("serving-options-container");
+    container.innerHTML = "";
+
+    Object.keys(CONFIG.regularServingPrices).forEach(function(key) {
+        const data = CONFIG.regularServingPrices[key];
+        const price = getItemServingPrice(currentItem, key);
+
+        const div = document.createElement("div");
+        div.className = "serving-option" + (selectedServingKey === key ? " active" : "");
+
+        const titleDiv = document.createElement("div");
+        titleDiv.textContent = data.label;
+
+        const priceDiv = document.createElement("div");
+        priceDiv.style.fontSize = "0.85rem";
+        priceDiv.style.color = "#ff5252";
+        priceDiv.style.marginTop = "4px";
+        priceDiv.textContent = price !== null ? (price + " ₪") : "לא הוגדר מחיר";
+
+        div.appendChild(titleDiv);
+        div.appendChild(priceDiv);
+
+        div.onclick = function() {
+            selectedServingKey = key;
+            renderServingOptions();
+            updateModalPrice();
+        };
+        container.appendChild(div);
+    });
+}
+
+function renderSaladsOptions() {
+    const container = document.getElementById("salads-container");
+    container.innerHTML = "";
+    CONFIG.salads.forEach(function(salad) {
+        const label = document.createElement("label");
+        label.className = "salad-label";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = salad;
+
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(" " + salad));
+        container.appendChild(label);
+    });
+}
+
+document.getElementById("toggle-all-salads").onclick = function() {
+    const checkboxes = document.querySelectorAll("#salads-container input[type='checkbox']");
+    const allChecked = Array.from(checkboxes).every(function(cb) { return cb.checked; });
+    checkboxes.forEach(function(cb) { cb.checked = !allChecked; });
+    this.textContent = allChecked ? "סמן הכל" : "נקה הכל";
+};
+
+function updateModalPrice() {
+    if (currentCategoryType === "drink-group" || currentCategoryType === "tray-category" || currentItem.noServingOptions) {
+        document.getElementById("modal-item-price").textContent = currentItem.price || 0;
+        return;
+    }
+    const price = getItemServingPrice(currentItem, selectedServingKey);
+    document.getElementById("modal-item-price").textContent = price !== null ? price : 0;
+}
+
+function closeModal() {
+    document.getElementById("item-modal").style.display = "none";
+}
+
+document.getElementById("close-modal-btn").onclick = closeModal;
+
+document.getElementById("confirm-add-btn").onclick = function() {
+    if (currentCategoryType === "drink-group") {
+        if (!selectedDrinkOption) {
+            alert("נא לבחור משקה.");
+            return;
+        }
+        addToCart({
+            name: currentItem.prefix + " " + selectedDrinkOption,
+            categoryType: "drink",
+            servingLabel: "",
+            salads: [],
+            owner: "",
+            unitPrice: currentItem.price || 0,
+            qty: 1
+        });
+        closeModal();
+        return;
+    }
+
+    if (currentCategoryType === "tray-category") {
+        const owner = document.getElementById("dish-owner").value.trim();
+        const insideItems = [selectedTraySide];
+        if (currentItem.withSalads) {
+            const checkedBoxes = document.querySelectorAll("#salads-container input:checked");
+            checkedBoxes.forEach(function(cb) { insideItems.push(cb.value); });
+        } else {
+            insideItems.push("חמוצים");
+        }
+
+        const trayTypeShort = currentItem.withSalads ? "חמגשית עסקית" : "חמגשית חמוצים";
+        addToCart({
+            name: selectedTrayMeat,
+            categoryType: "tray",
+            servingLabel: trayTypeShort,
+            salads: insideItems,
+            owner: owner,
+            unitPrice: currentItem.price || 80,
+            qty: 1
+        });
+        closeModal();
+        return;
+    }
+
+    if (currentItem.noServingOptions) {
+        const checkedBoxes = document.querySelectorAll("#salads-container input:checked");
+        const selectedSalads = [];
+        checkedBoxes.forEach(function(cb) { selectedSalads.push(cb.value); });
+        const owner = document.getElementById("dish-owner").value.trim();
+
+        addToCart({
+            name: currentItem.name,
+            categoryType: currentCategoryType,
+            servingLabel: "",
+            hasCustomizations: true,
+            salads: selectedSalads,
+            owner: owner,
+            unitPrice: currentItem.price || 0,
+            qty: 1
+        });
+        closeModal();
+        return;
+    }
+
+    if (currentCategoryType === "mix" && selectedMixMeats.length < 2) {
+        alert("נא לבחור 2 סוגי שיפודים עבור השילוב.");
+        return;
+    }
+
+    const servingLabel = CONFIG.regularServingPrices[selectedServingKey].label;
+    const price = getItemServingPrice(currentItem, selectedServingKey) || 0;
+    const checkedBoxes = document.querySelectorAll("#salads-container input:checked");
+    const selectedSalads = [];
+    checkedBoxes.forEach(function(cb) { selectedSalads.push(cb.value); });
+    const owner = document.getElementById("dish-owner").value.trim();
+
+    const finalDishName = currentCategoryType === "mix"
+        ? selectedMixMeats.join("/")
+        : currentItem.name;
+
+    addToCart({
+        name: finalDishName,
+        categoryType: currentCategoryType,
+        servingLabel: servingLabel,
+        hasCustomizations: true,
+        salads: selectedSalads,
+        owner: owner,
+        unitPrice: price,
+        qty: 1
+    });
+    closeModal();
+};
+
+function addToCart(newItem) {
+    const existingIdx = cart.findIndex(function(item) {
+        return item.name === newItem.name &&
+               item.servingLabel === newItem.servingLabel &&
+               item.owner === newItem.owner &&
+               JSON.stringify(item.salads) === JSON.stringify(newItem.salads);
+    });
+
+    if (existingIdx > -1) {
+        cart[existingIdx].qty += 1;
+    } else {
+        cart.push(newItem);
+    }
+    renderCart();
+}
+
+function changeQty(idx, delta) {
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+    }
+    renderCart();
+}
+
+function renderCart() {
+    const container = document.getElementById("cart-items");
+    const totalsBox = document.getElementById("totals-box");
+
+    if (cart.length === 0) {
+        container.innerHTML = '<p style="color:#b0b0b0;">עדיין לא נבחרו מנות...</p>';
+        totalsBox.style.display = "none";
+        validateOrderState();
+        return;
+    }
+
+    container.innerHTML = "";
+    let subtotal = 0;
+
+    cart.forEach(function(item, idx) {
+        const lineTotal = item.unitPrice * item.qty;
+        subtotal += lineTotal;
+
+        const displayTitle = item.servingLabel
+            ? (item.servingLabel + " " + item.name)
+            : item.name;
+
+        const detailsParts = [];
+        if (item.owner) detailsParts.push("למי המנה: " + item.owner);
+        if (item.salads.length > 0) detailsParts.push("בפנים: " + item.salads.join(", "));
+
+        const div = document.createElement("div");
+        div.className = "cart-item";
+
+        const detailsDiv = document.createElement("div");
+        detailsDiv.className = "cart-item-details";
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "cart-item-title";
+        titleDiv.textContent = displayTitle + (item.unitPrice > 0 ? (" (" + lineTotal + " ₪)") : "");
+        detailsDiv.appendChild(titleDiv);
+
+        if (detailsParts.length > 0) {
+            const subDiv = document.createElement("div");
+            subDiv.className = "cart-item-sub";
+            subDiv.textContent = detailsParts.join(" | ");
+            detailsDiv.appendChild(subDiv);
+        }
+
+        const controlsDiv = document.createElement("div");
+        controlsDiv.className = "qty-controls";
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.className = "qty-btn";
+        minusBtn.textContent = "-";
+        minusBtn.onclick = function() { changeQty(idx, -1); };
+
+        const qtySpan = document.createElement("span");
+        qtySpan.textContent = item.qty;
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.className = "qty-btn";
+        plusBtn.textContent = "+";
+        plusBtn.onclick = function() { changeQty(idx, 1); };
+
+        controlsDiv.appendChild(minusBtn);
+        controlsDiv.appendChild(qtySpan);
+        controlsDiv.appendChild(plusBtn);
+
+        div.appendChild(detailsDiv);
+        div.appendChild(controlsDiv);
+        container.appendChild(div);
+    });
+
+    const isDelivery = document.getElementById("delivery-type").value === "delivery";
+    const deliveryCost = isDelivery ? CONFIG.deliveryFee : 0;
+
+    document.getElementById("subtotal-price").textContent = subtotal + " ₪";
+    document.getElementById("delivery-fee-row").style.display = isDelivery ? "flex" : "none";
+    document.getElementById("total-price").textContent = (subtotal + deliveryCost) + " ₪";
+    totalsBox.style.display = "block";
+
+    validateOrderState();
+}
+
+document.getElementById("delivery-type").addEventListener("change", function() {
+    const addressGroup = document.getElementById("address-group");
+    const addressInput = document.getElementById("customer-address");
+    if (this.value === "delivery") {
+        addressGroup.style.display = "block";
+        addressInput.required = true;
+    } else {
+        addressGroup.style.display = "none";
+        addressInput.required = false;
+    }
+    renderCart();
+});
+
+document.getElementById("payment-method").addEventListener("change", function() {
+    document.getElementById("credit-note").style.display = (this.value === "אשראי") ? "block" : "none";
+});
+
+document.getElementById("new-order-btn").addEventListener("click", function() {
+    document.getElementById("success-banner").style.display = "none";
+    document.getElementById("order-form").style.display = "block";
+    document.getElementById("order-form").reset();
+    document.getElementById("address-group").style.display = "none";
+    document.getElementById("credit-note").style.display = "none";
+    validateOrderState();
+});
+
+document.getElementById("order-form").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    if (!isStoreOpen()) {
+        alert("המסעדה סגורה כרגע. שעות הפעילות להזמנות: ימים ראשון עד חמישי בין 11:00 ל-21:00.");
+        updateStoreStatusUI();
+        return;
+    }
+
+    if (cart.length === 0) {
+        alert("נא לבחור לפחות מנה אחת לפני שליחת ההזמנה.");
+        return;
+    }
+
+    const deliveryType = document.getElementById("delivery-type").value;
+    const subtotalCheck = getCartSubtotal();
+
+    if (deliveryType === "delivery" && subtotalCheck < CONFIG.minDeliveryOrder) {
+        alert("מינימום הזמנה למשלוח הוא " + CONFIG.minDeliveryOrder + " ₪ (לפני דמי משלוח).");
+        validateOrderState();
+        return;
+    }
+
+    const submitBtn = document.getElementById("submit-btn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "שולח הזמנה למסעדה...";
+
+    const orderId = "ORD-" + Math.floor(1000 + Math.random() * 9000);
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("he-IL");
+    const timeStr = now.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+
+    const name = document.getElementById("customer-name").value.trim();
+    const phone = document.getElementById("customer-phone").value.trim();
+    const deliveryTypeLabel = deliveryType === "delivery" ? "משלוח" : "איסוף עצמי";
+    const address = document.getElementById("customer-address").value.trim();
+    const paymentMethod = document.getElementById("payment-method").value;
+    const notes = document.getElementById("order-notes").value.trim();
+
+    let subtotal = 0;
+    const itemsText = cart.map(function(item) {
+        const lineTotal = item.unitPrice * item.qty;
+        subtotal += lineTotal;
+
+        const dishHeader = item.servingLabel
+            ? (item.servingLabel + " " + item.name)
+            : item.name;
+        const qtyPart = item.qty > 1 ? (" (x" + item.qty + ")") : "";
+        const ownerPart = item.owner ? (" - למי המנה: " + item.owner) : "";
+        const pricePart = item.unitPrice > 0 ? (" - " + lineTotal + " ₪") : "";
+
+        let block = "• " + dishHeader + qtyPart + ownerPart + pricePart;
+        if (item.salads.length > 0) {
+            block += "\n  בפנים: " + item.salads.join(", ");
+        } else if (item.servingLabel || item.hasCustomizations) {
+            block += "\n  בפנים: ללא תוספות/סלטים";
+        }
+        return block;
+    }).join("\n\n");
+
+    const deliveryCost = deliveryType === "delivery" ? CONFIG.deliveryFee : 0;
+    const total = subtotal + deliveryCost;
+
+    let orderSummary = "מספר הזמנה: " + orderId + " (" + dateStr + " " + timeStr + ")\n\n";
+    orderSummary += itemsText + "\n\n";
+    orderSummary += "------------------------\n";
+    if (deliveryType === "delivery") {
+        orderSummary += "🛵 משלוח לכתובת: " + address + "\n";
+    } else {
+        orderSummary += "🏪 איסוף עצמי מהמסעדה\n";
+    }
+    orderSummary += "👤 שם: " + name + "\n";
+    orderSummary += "📞 טלפון: " + phone + "\n";
+    orderSummary += "💳 תשלום: " + paymentMethod + "\n";
+    if (notes) {
+        orderSummary += "📝 הערות: " + notes + "\n";
+    }
+    orderSummary += "💰 סה״כ לתשלום" + (deliveryType === "delivery" ? " (כולל משלוח)" : "") + ": " + total + " ₪";
+
+    const requests = [];
+
+    if (CONFIG.ntfyTopic) {
+        requests.push(
+            fetch("https://ntfy.sh/" + encodeURIComponent(CONFIG.ntfyTopic), {
+                method: "POST",
+                headers: {
+                    "Title": "הזמנה חדשה (" + total + " ש״ח) - " + name,
+                    "Priority": "high",
+                    "Tags": "fire,fork_and_knife"
+                },
+                body: orderSummary
+            }).catch(function(err) { console.error("ntfy error:", err); })
+        );
+    }
+
+    if (CONFIG.googleSheetsWebhookUrl) {
+        const sheetPayload = {
+            orderId: orderId,
+            date: dateStr,
+            time: timeStr,
+            name: name,
+            phone: phone,
+            deliveryType: deliveryTypeLabel,
+            address: address || "איסוף עצמי",
+            items: itemsText.replace(/\n/g, " | "),
+            paymentMethod: paymentMethod,
+            total: total,
+            notes: notes
+        };
+
+        requests.push(
+            fetch(CONFIG.googleSheetsWebhookUrl, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(sheetPayload)
+            }).catch(function(err) { console.error("Sheets error:", err); })
+        );
+    }
+
+    if (CONFIG.targetEmail) {
+        requests.push(
+            fetch("https://formsubmit.co/ajax/" + CONFIG.targetEmail, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    _subject: "הזמנה חדשה " + orderId + " - " + name + " (" + total + " ₪)",
+                    הזמנה: orderSummary
+                })
+            }).catch(function(err) { console.error("Email error:", err); })
+        );
+    }
+
+    await Promise.allSettled(requests);
+
+    document.getElementById("order-id-display").textContent = "מספר הזמנה למעקב: " + orderId;
+    document.getElementById("order-form").style.display = "none";
+    document.getElementById("success-banner").style.display = "block";
+    cart = [];
+    renderCart();
+});
+
+renderMenu();
+updateStoreStatusUI();
+setInterval(updateStoreStatusUI, 30000);
+</script>
+</body>
+</html>
